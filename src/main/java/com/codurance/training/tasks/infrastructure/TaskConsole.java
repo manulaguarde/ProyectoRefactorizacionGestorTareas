@@ -108,8 +108,8 @@ public final class TaskConsole {
     }
 
     private void addTask(String arguments) {
-        String[] parts = arguments.split(" ", 3);
-        ProjectName projectName = new ProjectName(parts[0]);
+        String[] projectAndRest = arguments.split(" ", 2);
+        ProjectName projectName = new ProjectName(projectAndRest[0]);
         Optional<Project> projectOpt = repository.findProject(projectName);
         if (projectOpt.isEmpty()) {
             out.printf("Could not find a project with the name \"%s\".", projectName.format());
@@ -117,11 +117,18 @@ public final class TaskConsole {
             return;
         }
 
+        String rest = projectAndRest[1];
         TaskId taskId;
         TaskDescription description;
-        if (parts.length == 3 && parts[1].startsWith("#")) {
+
+        if (rest.startsWith("#")) {
+            String[] idAndDesc = rest.split(" ", 2);
+            if (idAndDesc.length < 2) {
+                out.println("Invalid task ID: must be alphanumeric with no spaces or special characters.");
+                return;
+            }
             try {
-                taskId = new TaskId(parts[1].substring(1));
+                taskId = new TaskId(idAndDesc[0].substring(1));
             } catch (IllegalArgumentException e) {
                 out.println(e.getMessage());
                 return;
@@ -130,11 +137,10 @@ public final class TaskConsole {
                 out.printf("Task ID \"%s\" already exists.%n", taskId.format());
                 return;
             }
-            description = new TaskDescription(parts[2]);
+            description = new TaskDescription(idAndDesc[1]);
         } else {
-            String[] projectAndDesc = arguments.split(" ", 2);
             taskId = repository.nextGeneratedId();
-            description = new TaskDescription(projectAndDesc[1]);
+            description = new TaskDescription(rest);
         }
 
         Task task = new Task(taskId, description, new CreationDate(LocalDate.now(clock)));

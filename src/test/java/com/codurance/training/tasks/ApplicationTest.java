@@ -102,7 +102,7 @@ public final class ApplicationTest {
     @Test(timeout = 2000)
     public void handles_errors_and_invalid_ids() throws IOException {
         execute("add project work");
-        execute("add task work #BAD ID Invalid task");
+        execute("add task work #BAD@ID Invalid task");
         readLines("Invalid task ID: must be alphanumeric with no spaces or special characters.");
 
         execute("delete 99");
